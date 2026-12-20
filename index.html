@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; font-src data:; connect-src https://script.google.com https://script.googleusercontent.com https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>D.A.D. · dough always delivered</title>
 <meta name="description" content="dough always delivered. poke dad. get on dad's list.">
@@ -46,7 +48,7 @@ a{color:inherit}
 .logo b{color:var(--red);font-weight:400}
 .tag{margin:6px 0 0;color:var(--mut);font-size:24px}
 .status{margin:6px 0 0;color:var(--mut2);font-size:18px}
-.links{display:flex;gap:28px;justify-content:center;margin:18px 0 4px;font-size:24px}
+.links{display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:center;margin:18px 0 4px;font-size:23px}
 .links a,.links button{position:relative;text-decoration:none;padding:2px 4px}
 .links a::after,.links button::after{content:"";position:absolute;left:-2px;right:-2px;bottom:2px;height:10px;background:var(--yel);z-index:-1;transform:skewX(-12deg) scaleX(.15);transform-origin:left;transition:transform .2s}
 .links a:hover::after,.links button:hover::after,.links button[aria-expanded="true"]::after{transform:skewX(-12deg) scaleX(1)}
@@ -95,6 +97,13 @@ a{color:inherit}
 .stats{margin:10px 0 0;color:var(--mut);font-size:18px}
 footer{margin:34px 0 0;color:var(--mut2);font-size:18px}
 .hidden{display:none!important}
+#cf{margin-top:12px;display:flex;justify-content:center}#cf:empty{display:none}
+.board{transform:rotate(1.5deg)}.board .bt{margin:0;font:400 30px/1.1 'Permanent Marker',cursive;text-align:center}.board small{display:block;text-align:center;color:var(--mut);font-size:17px;margin-top:2px}
+#blist{list-style:none;padding:0;margin:12px 0 4px}#blist li{display:flex;align-items:baseline;gap:8px;padding:6px 4px;border-bottom:2px dashed #e2d8c2;font-size:19px}#blist li:last-child{border-bottom:0}
+#blist .n{width:28px;flex:none;font:400 20px 'Permanent Marker',cursive;color:var(--mut2)}#blist li:nth-child(1) .n{color:var(--red)}#blist li:nth-child(2) .n,#blist li:nth-child(3) .n{color:var(--ink)}
+#blist .h{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#blist .f{color:var(--mut);font-size:16px;white-space:nowrap}#blist .a{width:58px;text-align:right;color:#2fa56a;white-space:nowrap}
+#blist li.me{background:var(--yel);border-radius:4px}#blist li.out{display:block;text-align:center;color:var(--ink);font-size:17px}#blist li.empty{display:block;text-align:center;color:var(--mut)}
+.bnote{margin:8px 0 0;text-align:center;color:var(--mut2);font-size:16px}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .tmsg{min-height:0;margin:6px 0 0;color:var(--red);font-size:17px;text-align:center}.tmsg:empty{display:none}
 .locked{text-align:center;transform:rotate(1.5deg);border-style:dashed;color:var(--mut);box-shadow:5px 5px 0 #d9cfb8}.locked small{display:block;font-size:17px;color:var(--mut2)}
@@ -126,7 +135,7 @@ footer{margin:34px 0 0;color:var(--mut2);font-size:18px}
  <h1 class="logo" aria-label="D.A.D.">D.<b>A</b>.D.</h1>
  <p class="tag">dough always delivered</p>
  <p class="status">mint soon. dad is still parking the car.</p>
- <nav class="links"><a id="xlink" href="https://x.com/momsaiddad" target="_blank" rel="noopener"><span>x</span></a><button id="open" type="button" aria-expanded="false" aria-controls="panel"><span>get on dad's list</span></button></nav>
+ <nav class="links"><a id="xlink" href="https://x.com/momsaiddad" target="_blank" rel="noopener"><span>x</span></a><button id="open" type="button" aria-expanded="false" aria-controls="panel"><span>get on dad's list</span></button><button id="lb" type="button" aria-expanded="false" aria-controls="bpanel"><span>leaderboard</span></button></nav>
  <section class="panel" id="panel" aria-label="dad's list">
   <div>
    <div class="sticker owe"><small>Dad owes you</small><b id="owe">$0</b><small id="owenote">pretend allowance. still counts.</small></div>
@@ -145,6 +154,7 @@ footer{margin:34px 0 0;color:var(--mut2);font-size:18px}
     <label for="wa">Wallet (not your mom's)</label>
     <input id="wa" maxlength="42" placeholder="0x..." autocapitalize="off" spellcheck="false">
     <input id="web" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div id="cf"></div>
     <button class="btn go" type="submit" id="go">Ask dad nicely (+$15)</button>
     <p id="msg" role="status"></p>
    </form>
@@ -160,10 +170,15 @@ footer{margin:34px 0 0;color:var(--mut2);font-size:18px}
    </div>
   </div>
  </section>
+ <section class="panel" id="bpanel" aria-label="leaderboard">
+  <div>
+   <div class="sticker board"><p class="bt">Dad's favorite kids</p><small id="btot"></small><ol id="blist"></ol><p class="bnote">only real invites count. dad checks every one.</p></div>
+  </div>
+ </section>
  <footer>turn off the lights when you leave.</footer>
 </main>
 <script>
-const CONFIG={xHandle:'momsaiddad',launchPost:'https://x.com/momsaiddad/status/2134710280894783506',sheetUrl:'https://script.google.com/macros/s/AKfycbxcFYZbOO6VHk2Ec6V6XdoFA0_fsEotZiM3K5pBkGXCJyRi-pz4hk2UtjiCyOTasnVx/exec',siteUrl:'https://daaaaaaaaaaaaaaaaaaad.xyz'};
+const CONFIG={turnstile:'',xHandle:'momsaiddad',launchPost:'https://x.com/momsaiddad/status/2134710280894783506',sheetUrl:'https://script.google.com/macros/s/AKfycbxcFYZbOO6VHk2Ec6V6XdoFA0_fsEotZiM3K5pBkGXCJyRi-pz4hk2UtjiCyOTasnVx/exec',siteUrl:'https://daaaaaaaaaaaaaaaaaaad.xyz'};
 const INK='#16121c',CREAM='#f7f1e3',RED='#d8322f',YEL='#ffd84a';
 const hs=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
 const rngOf=seed=>{let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
@@ -268,7 +283,7 @@ function owe(){const v=total(),el=$('owe'),from=shown;if(v===from){el.textConten
  const st=n=>{const k=Math.min(1,(n-t0)/500);el.textContent='$'+Math.round(from+(v-from)*k);if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
 function ticks(){const T=S.tasks;const on=[!!T.follow,!!(T.like&&T.repost),!!T.comment];['tk1','tk2','tk3'].forEach((k,i)=>$(k).querySelector('.tick').classList.toggle('on',on[i]));
  document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('done',!!T[b.dataset.t]));
- const done=allDone(),f=$('join'),was=f.classList.contains('hidden');f.classList.toggle('hidden',!done||!!S.joined);$('locked').classList.toggle('hidden',done||!!S.joined);
+ const done=allDone(),f=$('join'),was=f.classList.contains('hidden');if(done&&!S.joined)cfStart();f.classList.toggle('hidden',!done||!!S.joined);$('locked').classList.toggle('hidden',done||!!S.joined);
  if(done&&was&&!S.joined){f.classList.remove('reveal');void f.offsetWidth;f.classList.add('reveal')}}
 const allDone=()=>S.tasks.follow&&S.tasks.like&&S.tasks.repost&&S.tasks.comment;
 let pend=null;
@@ -282,6 +297,15 @@ document.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>
  const p={k,at:Date.now(),left:0};pend=p;b.textContent='go on...';tmsg('');
  setTimeout(()=>{if(pend===p&&!p.left){pend=null;b.textContent=k;tmsg('X did not open. Allow pop-ups and tap again.')}},5000)}));
 
+function boardRow(r,i,mine){const li=document.createElement('li');if(mine)li.className='me';const n=document.createElement('span');n.className='n';n.textContent=String(i+1);const h=document.createElement('span');h.className='h';h.textContent='@'+r.h;const f=document.createElement('span');f.className='f';f.textContent=r.f+(r.f==1?' friend':' friends');const a=document.createElement('span');a.className='a';a.textContent='$'+r.a;li.append(n,h,f,a);return li}
+async function loadBoard(){const L=$('blist');if(!CONFIG.sheetUrl){L.textContent='';const li=document.createElement('li');li.className='empty';li.textContent='No kids yet. Dad is waiting.';L.append(li);return}
+ try{const r=await (await fetch(CONFIG.sheetUrl+'?act=board',{cache:'no-store'})).json();if(!r||!r.ok)throw 0;L.textContent='';const me=S.joined&&S.joined.code;let found=false;
+  r.rows.forEach((x,i)=>{const m=x.c===me;if(m)found=true;L.append(boardRow(x,i,m))});
+  if(!r.rows.length){const li=document.createElement('li');li.className='empty';li.textContent='No invites yet. Be the first. Dad is watching.';L.append(li)}
+  $('btot').textContent=(r.total||0)+' kid'+(r.total==1?'':'s')+' on dad\'s list';
+  if(me&&!found){const li=document.createElement('li');li.className='me out';li.textContent='you: '+(S.joined.friends||0)+' friends. invite more to get on the board.';L.append(li)}}
+ catch(e){L.textContent='';const li=document.createElement('li');li.className='empty';li.textContent='The Wi-Fi is down again. Try later.';L.append(li)}}
+$('lb').addEventListener('click',()=>{const p=$('bpanel'),o=!p.classList.contains('open');p.classList.toggle('open',o);$('lb').setAttribute('aria-expanded',o);if(o){loadBoard();setTimeout(()=>p.scrollIntoView({behavior:'smooth',block:'start'}),120)}});
 $('open').addEventListener('click',()=>{const p=$('panel'),o=!p.classList.contains('open');p.classList.toggle('open',o);$('open').setAttribute('aria-expanded',o);if(o){owe();setTimeout(()=>p.scrollIntoView({behavior:'smooth',block:'start'}),120)}});
 
 const msg=(t,c)=>{const m=$('msg');m.textContent=t;m.className=c||''};
@@ -294,13 +318,20 @@ function sha0(m){const l=m.length,nb=((l+9+63)>>6)<<6,b=new Uint8Array(nb);b.set
   let a=h0,bb=h1,c=h2,d=h3,e=h4,f=h5,q=h6,h=h7;
   for(let i=0;i<64;i++){const t1=(h+((e>>>6|e<<26)^(e>>>11|e<<21)^(e>>>25|e<<7))+((e&f)^(~e&q))+K256[i]+W64[i])|0,t2=(((a>>>2|a<<30)^(a>>>13|a<<19)^(a>>>22|a<<10))+((a&bb)^(a&c)^(bb&c)))|0;h=q;q=f;f=e;e=(d+t1)|0;d=c;c=bb;bb=a;a=(t1+t2)|0}
   h0=h0+a|0;h1=h1+bb|0;h2=h2+c|0;h3=h3+d|0;h4=h4+e|0;h5=h5+f|0;h6=h6+q|0;h7=h7+h|0}
- return h0>>>0}
-function work(base){return new Promise(res=>{const enc=new TextEncoder();let n=Math.floor(Math.random()*1e6);const step=()=>{for(let i=0;i<5000;i++,n++){if((sha0(enc.encode(base+n))>>>16)===0)return res(String(n))}setTimeout(step,0)};step()})}
+ return [h0>>>0,h1>>>0,h2>>>0,h3>>>0,h4>>>0,h5>>>0,h6>>>0,h7>>>0]}
+function work(base){return new Promise(res=>{const enc=new TextEncoder();let n=Math.floor(Math.random()*1e6);const step=()=>{for(let i=0;i<5000;i++,n++){if((sha0(enc.encode(base+n))[0]>>>14)===0)return res(String(n))}setTimeout(step,0)};step()})}
+let cfTok='',cfId=null,cfLoad=false;
+function cfStart(){if(!CONFIG.turnstile||cfLoad)return;cfLoad=true;window.__cf=()=>{try{cfId=turnstile.render('#cf',{sitekey:CONFIG.turnstile,theme:'light',callback:t=>{cfTok=t},'expired-callback':()=>{cfTok=''}})}catch(e){}};const sc=document.createElement('script');sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?onload=__cf&render=explicit';sc.async=true;document.head.append(sc)}
+const hex=a=>a.map(x=>x.toString(16).padStart(8,'0')).join('');
+function lid(){let v='';try{v=localStorage.getItem('dad.lid')||''}catch(e){}if(!/^[0-9a-f]{16}$/.test(v)){v=hex([...crypto.getRandomValues(new Uint32Array(2))]);try{localStorage.setItem('dad.lid',v)}catch(e){}}return v}
+async function fpHash(){try{const c=document.createElement('canvas');c.width=220;c.height=40;const x=c.getContext('2d');x.textBaseline='top';x.font='17px Arial';x.fillStyle='#d8322f';x.fillText('dad says hi 72° ok?',4,8);x.fillStyle='rgba(22,18,28,.6)';x.fillRect(150,4,40,26);
+ const p=[navigator.userAgent,navigator.language,(navigator.languages||[]).join(','),screen.width+'x'+screen.height+'x'+devicePixelRatio,screen.colorDepth,(Intl.DateTimeFormat().resolvedOptions().timeZone||''),navigator.hardwareConcurrency||0,navigator.deviceMemory||0,navigator.maxTouchPoints||0,c.toDataURL()].join('|');
+ return hex(sha0(new TextEncoder().encode(p))).slice(0,16)}catch(e){return ''}}
 let tokP=null;
 async function getToken(){if(!CONFIG.sheetUrl)return null;if(S.tok&&Date.now()-S.tok.at<5*3600e3)return S.tok;if(tokP)return tokP;
  tokP=(async()=>{try{const r=await (await fetch(CONFIG.sheetUrl+'?act=start',{cache:'no-store'})).json();if(r&&r.ok&&r.token){S.tok={token:r.token,at:Date.now()};save();return S.tok}}catch(e){}return null})();
  const t=await tokP;tokP=null;return t}
-const ERR={bad_wallet:"That's not a wallet. Starts with 0x, 42 characters. Look closer.",bad_handle:"That's not an X handle. Letters, numbers and _ only.",self:"You can't invite yourself. Nice try.",handle_taken:"That X handle is already on dad's list. One per kid.",wallet_taken:"That wallet is already on dad's list. One per kid.",busy:'Too many kids at the door. Try again in a minute.',too_fast:'Slow down. Dad needs a few more seconds. Try again.',pow:'Dad got confused. Try again.',bot:'Dad got confused. Try again.'};
+const ERR={bad_wallet:"That's not a wallet. Starts with 0x, 42 characters. Look closer.",bad_handle:"That's not an X handle. Letters, numbers and _ only.",self:"You can't invite yourself. Nice try.",handle_taken:"That X handle is already on dad's list. One per kid.",wallet_taken:"That wallet is already on dad's list. One per kid.",busy:'Too many kids at the door. Try again in a minute.',device:'This browser already signed up two kids. One dad per kid.',captcha:'Dad thinks you might be a robot. Tap the box and try again.',too_fast:'Slow down. Dad needs a few more seconds. Try again.',pow:'Dad got confused. Try again.',bot:'Dad got confused. Try again.'};
 $('join').addEventListener('submit',async e=>{e.preventDefault();
  if(!allDone())return msg('Finish the 3 tasks first. Dad is watching.','bad');
  const handle=$('xh').value.trim().replace(/^@+/,'').replace(/^https?:\/\/(www\.)?(x|twitter)\.com\//i,'').split(/[/?#\s]/)[0];
@@ -313,12 +344,13 @@ $('join').addEventListener('submit',async e=>{e.preventDefault();
  let r;const w=wallet.toLowerCase();
  if(!CONFIG.sheetUrl){await new Promise(x=>setTimeout(x,900));r={ok:true,code,friends:0,allowance:50,demo:true}}
  else{try{const tk=await getToken();if(!tk){busy(false);return msg('The Wi-Fi is down again. Did you unplug the router? Try again.','bad')}
-   const wait=21000-(Date.now()-tk.at);if(wait>0)await new Promise(x=>setTimeout(x,wait));
+   const wait=31000-(Date.now()-tk.at);if(wait>0)await new Promise(x=>setTimeout(x,wait));
    const nonce=await work(tk.token+'|'+handle.toLowerCase()+'|'+w+'|');
-   const res=await fetch(CONFIG.sheetUrl,{method:'POST',body:JSON.stringify({handle,wallet:w,ref:S.ref||'',token:tk.token,nonce,website:$('web').value})});r=await res.json()}
+   if(CONFIG.turnstile&&!cfTok){busy(false);return msg('Tap the little box first. Dad needs to know you are human.','bad')}
+   const res=await fetch(CONFIG.sheetUrl,{method:'POST',body:JSON.stringify({handle,wallet:w,ref:S.ref||'',token:tk.token,nonce,website:$('web').value,fp:await fpHash(),lid:lid(),cf:cfTok})});r=await res.json();if(window.turnstile&&cfId!=null){try{turnstile.reset(cfId)}catch(e){}cfTok=''}}
   catch(x){busy(false);return msg('The Wi-Fi is down again. Did you unplug the router? Try again.','bad')}}
  busy(false);
- if(r&&!r.ok&&/token/.test(r.error||'')){delete S.tok;save();getToken();return msg('Dad lost his glasses. Wait 20 seconds and try again.','bad')}
+ if(r&&!r.ok&&/token/.test(r.error||'')){delete S.tok;save();getToken();return msg('Dad lost his glasses. Wait 30 seconds and try again.','bad')}
  if(!r||!r.ok)return msg(ERR[r&&r.error]||'Dad got confused. Try again.','bad');
  delete S.tok;
  S.joined={handle,wallet:wallet.toLowerCase(),code:r.code||code,friends:r.friends||0,allowance:r.allowance||50};delete S.ref;save();$('inv').classList.add('hidden');
