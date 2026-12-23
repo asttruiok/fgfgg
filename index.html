@@ -65,11 +65,11 @@ a{color:inherit}
 .tasks{list-style:none;padding:0;margin:0}
 .task{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:2px dashed #d9cfb8}
 .task:last-child{border-bottom:0}
-.task{flex-wrap:wrap}.task .t{flex:1 1 150px;min-width:0}.task .btns{margin-left:auto}
+.task .t{flex:1 1 0;min-width:0}.task .btns{flex:none;margin-left:auto}
 .task .t b{font-weight:400;font-size:22px;display:block}
 .task .t small{color:var(--mut);font-size:17px}
 .task .t em{font-style:normal;color:var(--red);font-size:17px;margin-left:4px}
-.btn{display:inline-block;background:#fff;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:3px 14px;font-size:19px;transform:rotate(-1deg);transition:transform .1s,box-shadow .1s;white-space:nowrap}
+.btn{display:inline-block;color:var(--ink);text-decoration:none;text-align:center;background:#fff;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:3px 14px;font-size:19px;transform:rotate(-1deg);transition:transform .1s,box-shadow .1s;white-space:nowrap}
 .btn:hover{background:var(--yel)}
 .btn:active{transform:translate(3px,3px) rotate(-1deg);box-shadow:1px 1px 0 var(--ink)}
 .btn.done{background:#e9f6df;color:var(--mut)}
@@ -120,6 +120,7 @@ footer{margin:34px 0 0;color:var(--mut2);font-size:18px}
 .doodle.d{right:9vw;bottom:20vh;transform:rotate(-6deg);animation:fl 6.5s ease-in-out infinite}
 @keyframes fl{50%{translate:0 -10px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:480px){.btns:has(.btn+.btn){flex-direction:column;align-items:stretch}.btns .btn{min-width:78px}}
 </style>
 </head>
 <body>
@@ -141,9 +142,9 @@ footer{margin:34px 0 0;color:var(--mut2);font-size:18px}
    <div class="sticker owe"><small>Dad owes you</small><b id="owe">$0</b><small id="owenote">pretend allowance. still counts.</small></div>
    <div class="sticker">
     <ol class="tasks">
-     <li class="task" id="tk1"><div class="t"><b>Follow dad on X</b><small>@momsaiddad</small><em>+$10</em></div><div class="btns"><button class="btn" type="button" data-t="follow">follow</button></div><span class="tick" aria-hidden="true"></span></li>
-     <li class="task" id="tk2"><div class="t"><b>Like + repost the post</b><small>the pinned one. dad checks.</small><em>+$10</em></div><div class="btns"><button class="btn" type="button" data-t="like">like</button><button class="btn" type="button" data-t="repost">repost</button></div><span class="tick" aria-hidden="true"></span></li>
-     <li class="task" id="tk3"><div class="t"><b>Comment</b><small>Be nice, dad is sensitive.</small><em>+$15</em></div><div class="btns"><button class="btn" type="button" data-t="comment">comment</button></div><span class="tick" aria-hidden="true"></span></li>
+     <li class="task" id="tk1"><div class="t"><b>Follow dad on X</b><small>@momsaiddad</small><em>+$10</em></div><div class="btns"><a class="btn" data-t="follow" href="https://x.com/momsaiddad" target="_blank" rel="noopener">follow</a></div><span class="tick" aria-hidden="true"></span></li>
+     <li class="task" id="tk2"><div class="t"><b>Like + repost the post</b><small>the pinned one. dad checks.</small><em>+$10</em></div><div class="btns"><a class="btn" data-t="like" href="https://x.com/momsaiddad" target="_blank" rel="noopener">like</a><a class="btn" data-t="repost" href="https://x.com/momsaiddad" target="_blank" rel="noopener">repost</a></div><span class="tick" aria-hidden="true"></span></li>
+     <li class="task" id="tk3"><div class="t"><b>Comment</b><small>Be nice, dad is sensitive.</small><em>+$15</em></div><div class="btns"><a class="btn" data-t="comment" href="https://x.com/momsaiddad" target="_blank" rel="noopener">comment</a></div><span class="tick" aria-hidden="true"></span></li>
     </ol>
     <p class="tmsg" id="tmsg" role="status"></p>
    </div>
@@ -286,16 +287,26 @@ function ticks(){const T=S.tasks;const on=[!!T.follow,!!(T.like&&T.repost),!!T.c
  const done=allDone(),f=$('join'),was=f.classList.contains('hidden');if(done&&!S.joined)cfStart();f.classList.toggle('hidden',!done||!!S.joined);$('locked').classList.toggle('hidden',done||!!S.joined);
  if(done&&was&&!S.joined){f.classList.remove('reveal');void f.offsetWidth;f.classList.add('reveal')}}
 const allDone=()=>S.tasks.follow&&S.tasks.like&&S.tasks.repost&&S.tasks.comment;
-let pend=null;
+const NEED=5000,STAY=10000;
+if(!S.pend||typeof S.pend!=='object')S.pend={};
 const tmsg=t=>{$('tmsg').textContent=t};
-function leave(){if(pend&&!pend.left)pend.left=Date.now()}
-function back(){if(!pend||!pend.left)return;const p=pend,b=document.querySelector('[data-t="'+p.k+'"]');pend=null;if(b)b.textContent=p.k;
- if(Date.now()-p.left>=2500){finish(p.k);tmsg('')}else tmsg('Too quick. Dad wants you to actually do it.')}
-addEventListener('blur',leave);addEventListener('focus',()=>setTimeout(back,60));document.addEventListener('visibilitychange',()=>document.hidden?leave():setTimeout(back,60));
+const btnOf=k=>document.querySelector('[data-t="'+k+'"]');
+let timer=0;
+for(const k in S.pend)S.pend[k].left=1;
+function leave(){let c=false;for(const k in S.pend)if(!S.pend[k].left){S.pend[k].left=1;c=true}if(c)save()}
+function check(){let wait=false;const now=Date.now();
+ for(const k of Object.keys(S.pend)){const p=S.pend[k],b=btnOf(k),age=now-p.at;
+  if(S.tasks[k]||!b||!(age>=0)||age>864e5){delete S.pend[k];save();if(b)b.textContent=k;continue}
+  if(!document.hidden&&age>=(p.left?NEED:STAY)){delete S.pend[k];b.textContent=k;finish(k);continue}
+  b.textContent='wait...';wait=true}
+ tmsg(wait?'Dad is checking. Give him a few seconds.':'');
+ clearTimeout(timer);if(wait)timer=setTimeout(check,500)}
+addEventListener('blur',leave);addEventListener('pagehide',leave);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)leave();else check()});
+addEventListener('focus',check);addEventListener('pageshow',check);
 function finish(k){if(!k||S.tasks[k])return;S.tasks[k]=Date.now();save();ticks();owe();getToken()}
-document.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.t;getToken();window.open(URLS[k],'_blank','noopener');if(S.tasks[k])return;
- const p={k,at:Date.now(),left:0};pend=p;b.textContent='go on...';tmsg('');
- setTimeout(()=>{if(pend===p&&!p.left){pend=null;b.textContent=k;tmsg('X did not open. Allow pop-ups and tap again.')}},5000)}));
+document.querySelectorAll('[data-t]').forEach(b=>{const k=b.dataset.t;b.href=URLS[k];b.addEventListener('click',()=>{getToken();if(S.tasks[k])return;
+ S.pend[k]={at:Date.now(),left:0};save();check()})});
 
 function boardRow(r,i,mine){const li=document.createElement('li');if(mine)li.className='me';const n=document.createElement('span');n.className='n';n.textContent=String(i+1);const h=document.createElement('span');h.className='h';h.textContent='@'+r.h;const f=document.createElement('span');f.className='f';f.textContent=r.f+(r.f==1?' friend':' friends');const a=document.createElement('span');a.className='a';a.textContent='$'+r.a;li.append(n,h,f,a);return li}
 async function loadBoard(){const L=$('blist');if(!CONFIG.sheetUrl){L.textContent='';const li=document.createElement('li');li.className='empty';li.textContent='No kids yet. Dad is waiting.';L.append(li);return}
@@ -373,8 +384,8 @@ $('dl').addEventListener('click',async()=>{const b=await blob();const u=URL.crea
 $('cp').addEventListener('click',async()=>{const ok=await copy(linkOf(S.joined.code));const b=$('cp');b.textContent=ok?'Copied. Go recruit.':linkOf(S.joined.code);setTimeout(()=>b.textContent='Copy invite link',2200)});
 
 async function refresh(){if(!S.joined||!CONFIG.sheetUrl)return;try{const r=await (await fetch(CONFIG.sheetUrl+'?code='+encodeURIComponent(S.joined.code))).json();if(r&&r.ok&&typeof r.friends==='number'&&r.friends!==S.joined.friends){S.joined.friends=r.friends;save();owe();showCard(false)}}catch(e){}}
-ticks();if(S.joined){showCard(false);refresh()}else if(Object.keys(S.tasks).length)getToken();
-if(S.joined||Object.keys(S.tasks).length||S.ref){$('panel').classList.add('open');$('open').setAttribute('aria-expanded','true');owe()}
+ticks();check();if(S.joined){showCard(false);refresh()}else if(Object.keys(S.tasks).length)getToken();
+if(S.joined||Object.keys(S.tasks).length||Object.keys(S.pend).length||S.ref){$('panel').classList.add('open');$('open').setAttribute('aria-expanded','true');owe()}
 })();
 
 </script>
